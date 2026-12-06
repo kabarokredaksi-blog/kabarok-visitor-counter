@@ -72,7 +72,7 @@
           encodeURIComponent(path) +
           ".json";
 
-        fetch(counterUrl)
+        fetch(counterUrl, { cache: "no-store" })
           .then(function (response) {
             if (!response.ok) {
               throw new Error("Counter tidak ditemukan");
