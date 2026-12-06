@@ -32,10 +32,6 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-
-    #visitor-count {
-      color: #000000;
-    }
   </style>
 </head>
 
@@ -53,33 +49,47 @@
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
-      const path = params.get("path");
+      const articleUrl = params.get("url");
+      const manualPath = params.get("path");
 
       const counter = document.getElementById("visitor-count");
 
-      if (!path) {
-        counter.textContent = "0";
-        return;
+      let path = "";
+
+      try {
+        if (articleUrl) {
+          path = new URL(articleUrl).pathname;
+        } else if (manualPath) {
+          path = manualPath;
+        }
+
+        if (!path) {
+          throw new Error("URL artikel tidak ditemukan");
+        }
+
+        const counterUrl =
+          "https://kabarok.goatcounter.com/counter/" +
+          encodeURIComponent(path) +
+          ".json";
+
+        fetch(counterUrl)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Counter tidak ditemukan");
+            }
+
+            return response.json();
+          })
+          .then(function (data) {
+            counter.textContent = data.count;
+          })
+          .catch(function () {
+            counter.textContent = "-";
+          });
+
+      } catch (error) {
+        counter.textContent = "-";
       }
-
-      const url =
-        "https://kabarok.goatcounter.com/counter/" +
-        encodeURIComponent(path) +
-        ".json";
-
-      fetch(url)
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error("Counter tidak ditemukan");
-          }
-          return response.json();
-        })
-        .then(function (data) {
-          counter.textContent = data.count;
-        })
-        .catch(function () {
-          counter.textContent = "0";
-        });
     })();
   </script>
 
