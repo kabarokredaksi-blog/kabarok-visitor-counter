@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Kabarok Visitor Counter</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: Arial, sans-serif;
+    }
+
+    .visitor-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .eye-icon {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: #000000;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #visitor-count {
+      color: #000000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="visitor-counter">
+    <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+
+    <span id="visitor-count">...</span>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const path = params.get("path");
+
+      const counter = document.getElementById("visitor-count");
+
+      if (!path) {
+        counter.textContent = "0";
+        return;
+      }
+
+      const url =
+        "https://kabarok.goatcounter.com/counter/" +
+        encodeURIComponent(path) +
+        ".json";
+
+      fetch(url)
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("Counter tidak ditemukan");
+          }
+          return response.json();
+        })
+        .then(function (data) {
+          counter.textContent = data.count;
+        })
+        .catch(function () {
+          counter.textContent = "0";
+        });
+    })();
+  </script>
+
+</body>
+</html>
